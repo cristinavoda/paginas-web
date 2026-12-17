@@ -11,6 +11,7 @@
   <Footer />
   <WhatsAppButton />
   <PhoneButton />
+  <AIConsultantWidget />
 </div>
 </template>
 
@@ -24,6 +25,7 @@ import Footer from './components/Footbar.vue'
 import WhatsAppButton from './components/WhatsAppButton.vue'
 import PhoneButton from "./components/PhoneButton.vue";
 import ScrollTopButton from "./components/ScrollTopButton.vue";
+import AIConsultantWidget from './components/AIConsultantWidget.vue'
 import { ref, onMounted, onUnmounted } from 'vue';
 
 const showButton = ref(false);
