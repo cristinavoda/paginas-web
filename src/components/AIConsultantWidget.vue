@@ -14,19 +14,35 @@
     </button>
 
     <!-- Ventana de conversación -->
+   
     <section
-      v-if="isOpen"
-      class="ai-widget__panel"
-      aria-label="Conversación con AI Consultant"
-    >
+  v-if="isOpen"
+  class="ai-widget__panel"
+  :data-theme="theme"
+  aria-label="Conversación con AI Consultant"
+>
 
       <header class="ai-widget__header">
         <div>
           <h2>AI Consultant</h2>
           <p>Asesoría web inteligente</p>
         </div>
-        <span class="ai-widget__status">● En línea</span>
+       
+        <div class="ai-widget__header-actions">
 
+  <span class="ai-widget__status">● En línea</span>
+
+  <button
+    type="button"
+    class="ai-widget__theme"
+    @click="toggleTheme"
+    :aria-label="theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'"
+    :title="theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'"
+  >
+    {{ theme === 'dark' ? '☀' : '☾' }}
+  </button>
+
+</div>
        
        <div class="communication-switch" aria-label="Modo de comunicación">
 
@@ -125,6 +141,14 @@ const userMessage = ref('')
 const communicationMode = ref('text')
 const voiceStatus = ref('idle')
 
+const theme = ref('dark')
+
+const toggleTheme = () => {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+
+  localStorage.setItem('ai-consultant-theme', theme.value)
+}
+
 const recognitionRef = ref(null)
 
 const shouldKeepListening = ref(false)
@@ -216,8 +240,13 @@ const activateVoiceMode = () => {
 }
 
 onMounted(() => {
-  // Preparado para cargar el historial en una siguiente versión.
-   stopVoiceRecognition()
+  const savedTheme = localStorage.getItem('ai-consultant-theme')
+
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    theme.value = savedTheme
+  }
+
+  stopVoiceRecognition()
 })
 
 const sendMessage = async () => {
@@ -412,6 +441,178 @@ console.log('Session ID:', sessionId.value)
 .ai-widget__form button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+
+
+/* Panel: colores según el tema */
+.ai-widget__panel {
+  --panel-bg: #202020;
+  --header-bg: #292929;
+  --text-color: #f3f0ec;
+  --muted-color: #b6aaa0;
+  --message-bg: #33302d;
+  --input-bg: #292929;
+  --input-text: #ffffff;
+  --border-color: #514235;
+  --assistant-bg: #33302d;
+  --user-bg: #554334;
+
+  position: fixed;
+  right: 28px;
+  bottom: 100px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  height: 480px;
+  max-height: calc(100vh - 130px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-bg);
+  color: var(--text-color);
+  border: 1px solid #66513f;
+  box-shadow: 0 12px 45px rgba(0, 0, 0, 0.25);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* Tema claro */
+.ai-widget__panel[data-theme="light"] {
+  --panel-bg: #f5f2ed;
+  --header-bg: #eae5dd;
+  --text-color: #292929;
+  --muted-color: #756b62;
+  --message-bg: #ffffff;
+  --input-bg: #ffffff;
+  --input-text: #292929;
+  --border-color: #d7c8b9;
+  --assistant-bg: #ffffff;
+  --user-bg: #eadbce;
+
+  border-color: #c8a98e;
+}
+
+/* Cabecera */
+.ai-widget__header {
+  padding: 20px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ai-widget__header h2 {
+  margin: 0;
+  font-family: 'Roboto Slab', serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.ai-widget__header p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--muted-color);
+}
+
+.ai-widget__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-widget__status {
+  color: #c59b75;
+  font-size: 11px;
+}
+
+.ai-widget__theme {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: #bd8b61;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+/* Conversación */
+.ai-widget__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-widget__message {
+  max-width: 85%;
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-widget__message--assistant {
+  align-self: flex-start;
+  background: var(--assistant-bg);
+  color: var(--text-color);
+  border-left: 2px solid #bd8b61;
+}
+
+.ai-widget__message--user {
+  align-self: flex-end;
+  background: var(--user-bg);
+  color: var(--text-color);
+}
+
+/* Entrada de mensajes */
+.ai-widget__form {
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.ai-widget__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--input-text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.ai-widget__form input:focus {
+  border-color: #bd8b61;
+}
+
+.ai-widget__form input::placeholder {
+  color: var(--muted-color);
+}
+
+.ai-widget__form button {
+  width: 42px;
+  border: none;
+  background: #bd8b61;
+  color: #201b17;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.ai-widget__form button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Botón de tema */
+.ai-widget__theme:hover {
+  border-color: #bd8b61;
 }
 
 @media (max-width: 480px) {

@@ -1,24 +1,22 @@
 <template>
+  
 <div id="app">
 
   <Navbar />
+
   <router-view />
 
-
-
-    
-<ScrollTopButton />
+  <ScrollTopButton />
   <Footer />
   <WhatsAppButton />
   <PhoneButton />
   <AIConsultantWidget />
+
 </div>
 </template>
 
 
 <script setup>
-
-
 
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footbar.vue'
